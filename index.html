@@ -1,0 +1,60 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Partscope · LG gram Pro 16</title>
+<style>#angles{display:none}.kit #angles{pointer-events:auto;z-index:4;display:flex;position:absolute;left:50%;bottom:85px;transform:translateX(-50%);align-items:center;white-space:nowrap;border:1px solid #36414f;background:#111823ef;padding:4px;border-radius:10px;font-size:12px;color:#9baab9}#angles button{font-size:12px;padding:7px 9px}#angles span{padding:0 9px;color:#8dddd3}@media(max-width:700px){#angles span{display:none}}</style>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script src="./vendor/lucide/dist/umd/lucide.min.js"></script>
+<body><header><button id="menu" title="부품 목록"><i data-lucide="panel-left"></i></button><strong><i data-lucide="layers"></i>Partscope</strong><b>LG gram Pro 16</b><code>2026 · 16Z90U</code><span></span><button id="audit"><i data-lucide="ruler"></i>검수 결과</button><button id="info"><i data-lucide="book-open"></i>모델 정보</button><button id="reset"><i data-lucide="rotate-ccw"></i>초기화</button></header>
+<main><aside><section><b>부품 탐색기</b><small id="count"></small><span></span><button id="all" title="내부 부품 복원"><i data-lucide="eye"></i></button></section>
+<label><i data-lucide="search"></i><input type="search" placeholder="부품 검색" id="query"></label>
+<div id="tree"></div>
+<footer><i data-lucide="box"></i>LG 실물 사진 기반 · Fig. 33</footer></aside>
+<article><div id="stage"></div>
+<div id="photo"><img data-src="fig33.jpeg" alt="LG 16Z90U Fig. 33"></div><div id="blend">3D<input id="mix" type="range" min="0" max="100" value="55">실물 <output id="pct">55%</output></div>
+<nav><button id="assembled" class="on"><i data-lucide="box"></i>조립도</button><button id="exploded"><i data-lucide="layers-3"></i>분해도</button><button id="mechanical"><i data-lucide="fan"></i>부품 확대</button><button id="macro"><i data-lucide="cpu"></i>기판 확대</button><button id="original"><i data-lucide="image"></i>실물 대조</button></nav>
+<div id="axis"><svg width="86" height="86"></svg></div>
+<div id="tools"><button id="spin" title="팬 회전 시연 · 속도와 방향은 예시"><i data-lucide="fan"></i></button><hr><button id="fit" title="화면 맞춤 (F)"><i data-lucide="scan"></i></button><button id="topview" title="평면도"><i data-lucide="square"></i></button><button id="back" title="뒷면 보기"><i data-lucide="flip-vertical-2"></i></button><button id="iso" title="입체 시점"><i data-lucide="box"></i></button><hr><button id="plus" title="확대"><i data-lucide="plus"></i></button><button id="minus" title="축소"><i data-lucide="minus"></i></button><hr><button id="full" title="전체 화면"><i data-lucide="maximize"></i></button></div>
+<div id="kits"></div><div id="angles"><button>사선 확대</button><button>측면</button><button>기본 각도</button><span></span></div><div id="slider"><i data-lucide="layers"></i>분해 간격<input type="range" min="0" max="100" value="0"><output>0%</output></div>
+<div id="detail"></div><div id="tip"></div>
+<div id="status"><em></em><code id="zoom">100%</code><span></span><i data-lucide="mouse"></i>드래그 회전　·　우클릭 이동　·　휠 확대</div></article></main>
+<dialog><button id="close"><i data-lucide="x"></i></button><h2>LG gram Pro 16</h2><code>2026　/　16Z90U　/　77 Wh</code>
+<p>LG전자가 FCC에 제출한 16Z90U 시리즈 시험기 기준입니다. 하판을 열고 힌지가 위로 오도록 놓았습니다. 전체 화면과 키보드 앞면은 모델링 범위에서 제외했습니다.</p>
+<p>목록에서 하판 덮개를 선택한 뒤 단독 보기로 안쪽을 보거나 부품을 더블클릭해 단독으로 살펴보세요. 메인보드를 단독으로 열고 우측 뒷면 보기 버튼을 누르면 반대쪽 기판이 보입니다. 실물 대조에서는 아래 슬라이더를 움직여 평면도와 실물 사진을 비교할 수 있습니다.</p>
+<h3>부품 확대</h3><p>팬, 냉각부, 배터리, 스피커, 리본, 배선, 베이스, 하판을 골라 볼 수 있습니다. 분해 간격을 조절하면 선택된 부품만 나뉩니다. 오른쪽 팬 버튼은 회전 시연입니다.</p><h3>기판 확대</h3><p id="total"></p><p>기판 확대에서 인쇄 숨기기를 누르면 형상만 남습니다. 소자를 클릭하면 선택하고 더블클릭하면 분리합니다. 번호는 뷰어용입니다. 큰 패키지는 사진의 위치를 참고했고 작은 소자는 금속 단자 쌍으로 추정해 누락과 오인식이 있을 수 있습니다. 배선, 인쇄, 핀 배열과 나사산은 예시입니다. 실제 부품 명세나 회로도로 사용할 수 없습니다.</p><h3>실물 사진 자료</h3>
+<p>LG전자와 무관한 비공식 3D 재구성입니다. 실물 대조 사진은 LG Electronics Inc.의 FCC 제출 자료 Fig. 33입니다.</p>
+<a href="https://fccid.io/2BO3L-16Z90U/Internal-Photos/Internal-Photos-8840833" target="_blank">FCC ID 2BO3L-16Z90U · 문서 8840833 ↗</a>
+<a href="https://www.lge.co.kr/product/notebook/16z90u-ku7wk" target="_blank">LG전자 · 2026 그램 Pro ↗</a>
+<a href="https://www.lg.com/uk/laptops/gram-pro/16z90u-h-au88an/" target="_blank">LG UK · 16Z90U 외형 치수 ↗</a></dialog>
+<dialog id="report"><button id="dismiss"><i data-lucide="x"></i></button><h2>실물 대조 결과</h2><code id="materialCheck"></code><h3>측면과 표면 마감</h3><p>아래 두께는 3D 형상의 최저점부터 최고점까지 계산한 값입니다. 나사 머리와 돌기도 포함하며, 실물 측정값은 없습니다. 다른 세대 영상은 재질의 광택과 조립 구조만 참고했습니다.</p><table><tbody id="depths"></tbody></table><p><a href="https://youtu.be/xrDJh85Mcsk?t=116" target="_blank">16ZD90TP · 1:56</a> 배터리 필름, 팬과 방열부의 단차<br><a href="https://youtu.be/6jwLBo0u35o?t=171" target="_blank">16Z90SP · 2:51</a> 중앙 접힘과 하네스 · <a href="https://youtu.be/6jwLBo0u35o?t=349" target="_blank">5:49</a> 팬 분리<br><a href="https://youtu.be/Yp67lmr90LY?t=169" target="_blank">2024 Pro · 2:49</a> 하판 측벽 · <a href="https://youtu.be/Yp67lmr90LY?t=216" target="_blank">3:36</a> 전체 사선 · <a href="https://youtu.be/Yp67lmr90LY?t=229" target="_blank">3:49</a> 흡입구, 필름과 배선</p><h3>평면 길이 비교 (mm)</h3>
+<p>조립 사진 <a target="_blank" href="fig33.jpeg">Fig. 33</a>을 기준으로 만든 모델을 별도로 촬영한 단품 사진의 눈금과 비교했습니다. 표의 차이는 절댓값이며 길이는 반올림했습니다.</p>
+<table><thead><tr><th>부품</th><th>사진 추정</th><th>모델</th><th>차이</th></tr></thead><tbody id="rows"></tbody></table>
+<p>배터리는 고정 탭을 제외한 몸체의 폭, 기판은 포트를 제외한 긴 변입니다. 부품명을 누르면 원본 사진이 열립니다.</p>
+<details><summary>환산 방법과 한계</summary><p>본체 너비 357.7 mm를 모델의 812단위에 맞췄습니다. 각 단품의 가로 눈금에서 배터리 1005 px / 250 mm, 메인보드 1044 px / 230 mm, 보조 기판 915 px / 100 mm를 읽었습니다. 눈금의 원근과 사진 판독 오차가 있어 정밀 측정값으로 사용할 수 없습니다.</p></details>
+<h3>배치 비교 (사진 픽셀)</h3>
+<p>Fig. 33을 왼쪽으로 90° 돌린 기준입니다. 팬 중심은 회전축을, 파이프와 리본은 단면 중심의 세로 위치를 비교했습니다. 스피커는 별도 촬영한 Fig. 53에서 파란 마운트 중심을 읽어 비교했습니다.</p>
+<table id="offsets"><thead><tr><th>위치</th><th>실물</th><th>모델</th><th>차이</th></tr></thead><tbody id="measure"></tbody></table>
+<details><summary>기준점과 해석</summary><p>팬과 배관·리본은 모델링에 쓴 사진과의 정렬 확인입니다. 파이프는 X = 210, 500, 715, 리본은 X = 228에서 3D 삼각형 경계의 중점을 읽었습니다. Fig. 53은 본체 네 모서리를 812 × 572 기준으로 원근 보정했습니다. 두 좌표의 차이는 직선 거리이며 Y 한 축은 절댓값입니다. 수동 판독에는 수 픽셀의 오차가 있습니다. 이 값으로 전체 입체 정확도를 평가할 수 없습니다.</p></details>
+<p>기판과 전자부품은 입체 형상으로 구성했습니다. 기계 부품은 모델링한 곡면과 입체 글자를 사용하고 전자부품에는 코드로 그린 인쇄를 더했습니다. 모델에는 분해 사진을 입히지 않았습니다. 실물 대조의 겹침은 같은 사진에 대한 정렬 확인입니다. 두께, 가려진 면, 날개 수, 소자 높이, 나사 규격, 회전 속도와 분해 경로는 검증하지 않았습니다. 팬 모터 권선과 스피커 내부도 추정입니다.</p>
+<a target="_blank" href="https://fccid.io/2BO3L-16Z90U/Internal-Photos/Internal-Photos-8840833">Fig. 35 · 배터리 후면 ↗</a><br><a target="_blank" href="https://fccid.io/2BO3L-16Z90U/Internal-Photos/Internal-Photos-8840833">Fig. 39 · 메인보드 뒷면 ↗</a><br><a target="_blank" href="https://fccid.io/2BO3L-16Z90U/Internal-Photos/Internal-Photos-8840833">Fig. 53 · 부품을 제거한 본체 보기 ↗</a></dialog>
+<style>
+#photo{top:50%;left:50%;border-radius:0;opacity:.55;pointer-events:none}
+#photo img{position:absolute;top:-.7%;left:51.6%;width:155.91133%;transform:translate(-50%,-50%) rotate(-90deg)}
+.pic #stage{pointer-events:none}.pic #tip,#blend{display:none}.pic #blend{position:absolute;display:flex;align-items:center;gap:15px;bottom:35px;left:50%;transform:translateX(-50%);background:#131a24;padding:15px 20px;border:1px solid #384652;border-radius:12px;white-space:nowrap}
+#mix{appearance:auto}header a{padding:6px 10px}#report{width:min(520px,94vw)}#report a{display:inline}table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}td,th{padding:9px 5px;border-bottom:1px solid #384452}td:first-child,th:first-child{text-align:left}th{color:#99abbf}td:last-child{color:var(--cyan)}@media(max-width:850px){header a{font-size:11px;padding:2px}header b{font-size:13px}}
+
+#inspection{display:none}.macro #inspection{display:flex;align-items:center;position:absolute;gap:4px;bottom:47px;left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid #384351;border-radius:12px;background:#141a23f5;padding:5px;max-width:96%;overflow:auto}
+#inspection button{padding:10px 14px}.macro #slider{display:none}.macro #detail b{font-size:14px}#macro:not(.on){color:#85e3db}
+@media(max-width:1000px){nav button{font-size:12px;padding:8px 6px}nav button svg{display:none}#inspection button{font-size:12px;padding:7px}}
+
+#inkButton{display:none}.macro #inkButton{display:flex;position:absolute;top:28px;left:19px;background:#121922ed;border:1px solid #3c485a;color:#dce5f0;font-size:12px}
+.macro #status span+svg,.macro #status{font-size:0}.macro #status:after{content:"클릭 선택　·　더블클릭 단독 보기　·　Esc 복귀";font-size:12px}
+@media(max-width:970px){.macro #inkButton{top:82px;left:8px}.macro #detail{top:125px}.macro #status:after{font-size:10px}}
+
+#report{width:min(585px,94vw);max-height:85vh;scrollbar-width:thin}#offsets td{font-size:12px;font-variant-numeric:tabular-nums}
+#kits{display:none}.kit #kits{display:flex;gap:2px;padding:4px;position:absolute;left:50%;top:84px;transform:translateX(-50%);background:#111823e8;border:1px solid #36414f;border-radius:10px;max-width:95%;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+#kits button{font-size:12px;padding:8px 10px}.kit #detail{top:136px}.kit.lid #slider{display:none}
+#mechanical:not(.on){color:#91ddd7}nav button{padding:10px 13px}
+@media(max-width:1170px){nav button svg{display:none}nav button{padding:9px}#axis{display:none}#inkButton{top:84px!important}}
+@media(max-width:700px){nav{max-width:99%;overflow-x:auto}nav button{padding:7px 5px;font-size:11px}.kit #detail{top:auto;bottom:80px}}
+</style>
+<script type="module" src="app.js"></script></body></html>
+
