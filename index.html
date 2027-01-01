@@ -10,12 +10,18 @@
     <link rel="icon" href="data:," />
     <title>Partscope · LG gram Pro 16</title>
 
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=c371126f2f85" />
     <script type="importmap">
       {
         "imports": {
           "three": "./vendor/three/build/three.module.min.js",
-          "three/addons/": "./vendor/three/examples/jsm/"
+          "three/addons/": "./vendor/three/examples/jsm/",
+          "./audit26.js": "./audit26.js?v=577a94123cb0",
+          "./comparison.js": "./comparison.js?v=dbb531befb2e",
+          "./model26.js": "./model26.js?v=9a99083debc9",
+          "./electronics.js": "./electronics.js?v=0a8a5ea8de8d",
+          "./ink.js": "./ink.js?v=2c90b0e0c667",
+          "./smd.js": "./smd.js?v=4d072fad38aa"
         }
       }
     </script>
@@ -427,7 +433,7 @@
         document.body.className = 'failed'
         document.getElementById('fallback').hidden = false
       }
-      import('./app.js').catch(fallback)
+      import('./app.js?v=502e437268d9').catch(fallback)
     </script>
   </body>
 </html>

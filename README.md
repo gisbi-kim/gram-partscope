@@ -45,3 +45,5 @@ node --test tests/*.test.mjs
 - vendor에 Three.js, Helvetiker, Lucide와 각 라이선스를 포함합니다.
 
 GitHub Pages가 main 브랜치 루트를 제공합니다. 별도 분석 도구와 사용자 첨부 자료, 분해 영상 파일은 포함하지 않습니다.
+
+JS 또는 CSS를 바꾸면 커밋 전에 `node tools/version-assets.mjs`로 index.html의 파일 버전을 갱신하고 `node tools/version-assets.mjs --check`로 확인합니다. 같은 브라우저에서 이전 파일과 새 파일이 섞이는 것을 방지합니다.
