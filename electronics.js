@@ -77,10 +77,14 @@ export function mount(parts,mb,sub){
   }
  }
  const blackResin=0x363638
- function stand(x,y,r=5){
+ function stand(x,y,r=5,tall=false){
   mark('황동 스탠드오프',x,y,r*2);reserve(x,y,2*r,2*r)
-  loop(x,y,.18,r,.47,brass);loop(x,y,1.1,r*.73,r*.26,tin)
-  cyl(x,y,.55,r*.78,.92,edge);cyl(x,y,1.04,r*.43,.1,dark)
+  if(tall){
+   cyl(x,y,1.34,r*.82,2.68,brass);loop(x,y,2.68,r*.75,r*.22,tin);cyl(x,y,2.71,r*.42,.1,dark)
+  }else{
+   loop(x,y,.18,r,.47,brass);loop(x,y,1.1,r*.73,r*.26,tin)
+   cyl(x,y,.55,r*.78,.92,edge);cyl(x,y,1.04,r*.43,.1,dark)
+  }
  }
  function socket(x,y){
   mark('M.2 소켓',x,y,51);reserve(x-1,y,16,52)
@@ -135,15 +139,24 @@ export function mount(parts,mb,sub){
  function face(s){side=s;z=s>0?6.07:3.92;avoid=[];for(let [x,y,r] of holes)reserve(x,y,r*3.5,r*3.5)}
  target('메인보드')
  holes=group.userData.drills;face(1)
- for(let [x,y,r] of holes)if(x!==823)stand(x,y,r*1.45)
+ for(let [x,y,r] of holes)if(x!==823)stand(x,y,r*1.45,x===600)
  for(let [x,y,w,h] of [[511,123,119,62],[352,249,41,34],[511,192,195,53],[731,255,208,55],[814,66,40,36],[826,125,34,31],[825,171,33,29],[421,260,45,38]])reserve(x,y,w,h)
- for(let i=0;i<8;i++){
-  let x=389+i*26,y=67
+ // Fig. 33 shows 7 main R15 VRM inductors (4 left + 3 right) and 1 smaller inductor in the center gap.
+ for(let x of [385,408,431,454,513,536,559]){
+  let y=67
   mark('전원부 인덕터',x,y,18);reserve(x,y,20,21)
   for(let s of [-1,1]){pad(x+s*6.3,y,6,17);cube(x+s*7,y,2.25,3.3,15.5,4.45,tin,.065)}
   cube(x,y,2.96,15.7,16.6,5.32,0x303138,.1)
   cube(x,y,5.48,13.9,14.5,.57,0x373942,.05)
   packageIC(x,45,11,12,1.9,5,'전원부 IC')
+ }
+ {
+  let x=483,y=63
+  mark('전원부 인덕터',x,y,12.5);reserve(x,y,15,16)
+  for(let s of [-1,1]){pad(x+s*4.8,y,4.2,12.6);cube(x+s*5.2,y,1.65,2.4,11.6,3.2,tin,.06)}
+  cube(x,y,2.15,11.5,12.2,4.0,0x303138,.09)
+  cube(x,y,4.02,9.8,10.4,.42,0x373942,.05)
+  packageIC(x,45,9.5,10.5,1.8,4,'전원부 IC')
  }
  for(let [x,y,w,h,p] of [[360,142,16,16,6],[374,196,13,15,5],[354,179,12,12,4],[453,245,21,21,7],[541,235,16,13,6],[605,126,11,12,4],[798,130,14,15,5],[799,181,11,13,4],[576,235,11,17,5],[482,234,9,9,3],[587,259,14,14,5]])packageIC(x,y,w,h,2.3,p,'메인보드 IC')
  header(531,269,43,11,32);header(782,188,19,9,12,true);header(393,266,16,8,10);header(805,104,37,8,26,true)
@@ -173,7 +186,7 @@ export function mount(parts,mb,sub){
  mark('택트 스위치',117,85,13);reserve(117,85,13,13)
  cube(117,85,1.24,11,10,2.4,tin,.1);cyl(117,85,3.3,3.9,2.1,white)
  scatter(37,sub,(u,v)=>[80+(644-v)/4.15,281-(u-48)/4.09],.24,true)
- target('M.2 확장 슬롯');face(1);socket(639,255);stand(823,257)
+ target('M.2 확장 슬롯');face(1);socket(639,255);stand(823,257,5,true)
  target('프로세서')
  const [cpuW,cpuH]=footprint(50,25)
  mark('프로세서 패키지',512,124,cpuW,'외곽 50 × 25 mm 기준 · 내부 적층과 접합부는 예시')
@@ -185,7 +198,7 @@ export function mount(parts,mb,sub){
  for(let s of [-1,1])for(let i=0;i<23;i++)cube(467+i*4,124+s*25,3.66,1.75,.7,.31,brass)
  target('무선 모듈')
  const [wlanW,wlanH]=footprint(16,12)
- mark('WLAN 모듈',352,249,wlanW,'기판 16 × 12 mm 기준 · 실드와 동축 단자는 예시')
+ mark('WLAN 모듈',352,249,wlanW,'기판 16 × 12 mm (M.2 1216) 기준 · 실드와 동축 단자는 예시')
  cube(352,249,1.1,wlanW,wlanH,2.1,0x253937,.04);cube(354,249,3.3,30,26,2.8,tin,.075)
  for(let y of [239,259]){loop(336,y,3,2,.55,brass);cyl(336,y,1.7,2.45,2.6,edge);cyl(336,y,3.12,.7,.59,brass)}
 
@@ -232,7 +245,7 @@ export function mount(parts,mb,sub){
  // package in the batch. Neither the chip layout nor capacity is measured.
  function drive(name,padX,y,packages){
    target(name)
-   z=8.95
+   z=10.40
    for(const [x,w,h] of packages){
      packageIC(x,y,w,h,2.15,0,'SSD 패키지','bga')
      id.label='패키지 배치와 접합부는 예시 · 슬롯별 용량 미확인'
@@ -240,8 +253,8 @@ export function mount(parts,mb,sub){
    mark('SSD 에지 접점',padX,y,44,'핀 수와 배열은 예시')
    for(let i=0;i<37;i++)if(i!==31&&i!==32)cube(padX,y+(i-18)*1.2,.1,9,.64,.23,brass)
  }
- drive('M.2 SSD',428,192,[[449,33,40],[488,33,40],[527,33,40],[566,33,40]])
- drive('보조 M.2 SSD',650,255,[[668,23,23],[710,31,32],[743,31,32],[789,44,40]])
+ drive('M.2 SSD',429.5,192,[[449,33,40],[488,33,40],[527,33,40],[566,33,40]])
+ drive('보조 M.2 SSD',651.5,255,[[668,23,23],[710,31,32],[743,31,32],[789,44,40]])
  // Efficient rendering while keeping the individual assembly index for picking.
  for(let {group,key,c,list} of batches.values()){
   let o=new T.InstancedMesh(shapes.get(key),material(c).clone(),list.length)

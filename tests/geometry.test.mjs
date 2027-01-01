@@ -198,6 +198,34 @@ test('the battery lettering stays with the pack when the narrow rear cover separ
   assert.ok(extents.x < 0.45 * extents.y)
 })
 
+test('M.2 SSD screws sit on their PCB tops and motherboard screws sit on standoffs', () => {
+  for (const card of ['M.2 SSD', '보조 M.2 SSD']) {
+    const screw = named('십자 나사').find((i) => i.group === groups.get(card))
+    assert.ok(screw, card)
+    const r = screw.span / 2
+    const flangeCenterZ = screw.z - r * 0.31
+    assert.ok(Math.abs(flangeCenterZ - 10.4) < 0.3, card + ' flange Z=' + flangeCenterZ)
+  }
+  const mbScrews = named('십자 나사').filter((i) => i.group === groups.get('고정 나사') && i.y < 300)
+  assert.equal(mbScrews.length, 6)
+  for (const s of mbScrews) {
+    const r = s.span / 2
+    const flangeBottomZ = s.z - r * 0.31 - r * 0.06
+    assert.ok(flangeBottomZ >= 6.07 && flangeBottomZ - 6.07 < 1.2, 'MB screw floats: ' + flangeBottomZ)
+  }
+})
+
+test('VRM has 7 main inductors and 1 smaller center-gap inductor', () => {
+  const inductors = named('전원부 인덕터').sort((a, b) => a.x - b.x)
+  assert.equal(inductors.length, 8)
+  const main = inductors.filter((i) => i.span >= 15)
+  const compact = inductors.filter((i) => i.span < 15)
+  assert.equal(main.length, 7)
+  assert.equal(compact.length, 1)
+  assert.ok(main.filter((i) => i.x < compact[0].x).length === 4)
+  assert.ok(main.filter((i) => i.x > compact[0].x).length === 3)
+})
+
 function volume(box) {
   const { x, y, z } = size(box)
   return x * y * z

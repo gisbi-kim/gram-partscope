@@ -43,7 +43,8 @@ export function ink(group,outline,items,sign,level){
    }
    text('16Z90U  MAIN',324,274,3.2)
    text('WLAN',343,231,2.8);text('CPU',500,89,3.4)
-   ctx.strokeRect(586,37,29,23);text('PCB',594,44,3);text('Product',589,50,3);text('Label',591,55,3)
+   ctx.strokeRect(586,37,29,23);text('PCB',594,44,3);text('Production',587.5,50,2.8);text('Label',591,55,3)
+   ctx.strokeRect(611,191,25,23);text('PCB',618,198,2.8);text('Production',612,204,2.5);text('Label',615.5,209,2.8)
  }
  // Contact under individual items
  for(let it of local){
@@ -70,7 +71,7 @@ export function markings(items){
   let {x,y,side,group,name,span,z}=item
   if(!['전원부 인덕터','메모리 패키지','SSD 패키지','전원부 IC','메인보드 IC','후면 IC','I/O 컨트롤러'].includes(name))continue
   let ind=name.includes('인덕터'),bga=name.includes('패키지')
-  let lines=ind?['L',String(item.number)]:bga?name.includes('메모리')?['SEC   513','K3KL9L90DM','MGCU']:['SSD','IC']:['•  IC',String(item.number).padStart(4,'0')]
+  let lines=ind?[span<15?'R47':'R15',String(item.number)]:bga?name.includes('메모리')?['SEC   513','K3KL9L90DM','MGCU']:['SSD','IC']:['•  IC',String(item.number).padStart(4,'0')]
   let key=lines.join('/')
   if(!art.has(key)){
    let a=document.createElement('canvas');a.width=384;a.height=248;let c=a.getContext('2d')
@@ -81,7 +82,7 @@ export function markings(items){
   }
   // Textures can be shared across drives, but selection changes emissive per group.
   let size=span*(bga?.69:ind?.7:.52),mesh=new T.Mesh(new T.PlaneGeometry(size,size*.65),art.get(key).clone())
-  let high=ind?5.8:bga?name.includes('메모리')?2.23:2.705:name==='전원부 IC'?2.24:name==='후면 IC'?1.99:name==='I/O 컨트롤러'?2.54:2.64
+  let high=ind?(span<15?4.3:5.8):bga?name.includes('메모리')?2.23:2.705:name==='전원부 IC'?2.24:name==='후면 IC'?1.99:name==='I/O 컨트롤러'?2.54:2.64
   mesh.position.set(x-462,289-y,z+side*high)
   if(side<0)mesh.rotation.y=Math.PI
   // Pick the package underneath, never the transparent label plane.

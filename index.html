@@ -10,17 +10,17 @@
     <link rel="icon" href="data:," />
     <title>Partscope · LG gram Pro 16</title>
 
-    <link rel="stylesheet" href="style.css?v=c371126f2f85" />
+    <link rel="stylesheet" href="style.css?v=1e1e0401af69" />
     <script type="importmap">
       {
         "imports": {
           "three": "./vendor/three/build/three.module.min.js",
           "three/addons/": "./vendor/three/examples/jsm/",
-          "./audit26.js": "./audit26.js?v=577a94123cb0",
-          "./comparison.js": "./comparison.js?v=dbb531befb2e",
-          "./model26.js": "./model26.js?v=9a99083debc9",
-          "./electronics.js": "./electronics.js?v=0a8a5ea8de8d",
-          "./ink.js": "./ink.js?v=2c90b0e0c667",
+          "./audit26.js": "./audit26.js?v=6fb63080bf96",
+          "./comparison.js": "./comparison.js?v=536237b662c5",
+          "./model26.js": "./model26.js?v=f141885d78a1",
+          "./electronics.js": "./electronics.js?v=234a27f506f2",
+          "./ink.js": "./ink.js?v=650beb329d71",
           "./smd.js": "./smd.js?v=4d072fad38aa"
         }
       }
@@ -29,7 +29,7 @@
   </head>
   <body class="loading">
     <header>
-      <button id="menu" title="부품 목록"><i data-lucide="panel-left"></i></button>
+      <button id="menu" title="부품 목록" aria-label="부품 목록"><i data-lucide="panel-left"></i></button>
       <strong>
         <i data-lucide="layers"></i>
         Partscope
@@ -37,15 +37,15 @@
       <b>LG gram Pro 16</b>
       <code>2026 · 16Z90U</code>
       <span></span>
-      <button id="audit">
+      <button id="audit" title="검수 결과" aria-label="검수 결과">
         <i data-lucide="ruler"></i>
         검수 결과
       </button>
-      <button id="info">
+      <button id="info" title="모델 정보" aria-label="모델 정보">
         <i data-lucide="book-open"></i>
         모델 정보
       </button>
-      <button id="reset">
+      <button id="reset" title="초기화" aria-label="초기화">
         <i data-lucide="rotate-ccw"></i>
         초기화
       </button>
@@ -85,7 +85,7 @@
             다시 시도하세요.
           </p>
           <a href="fig33.jpeg" target="_blank" rel="noopener">
-            <img src="fig33.jpeg" alt="FCC Fig. 33 · 왼쪽은 본체, 오른쪽은 하판" />
+            <img src="fig33.jpeg" alt="FCC Fig. 33 · 왼쪽은 본체, 오른쪽은 하판" loading="lazy" />
           </a>
           <p>
             77 Wh 배터리와 듀얼 팬, 중앙과 오른쪽 팬 아래에 장착된 두 SSD를 확인할 수 있습니다. 판매 모델은
@@ -121,7 +121,17 @@
           <i></i>
           <b></b>
         </div>
-        <div id="divider"></div>
+        <div
+          id="divider"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="3D와 실물 사진 경계 조절"
+          tabindex="0"
+        >
+          <span class="badge-left" aria-hidden="true">3D</span>
+          <span class="handle" aria-hidden="true">↔</span>
+          <span class="badge-right" aria-hidden="true">실물</span>
+        </div>
         <div id="compareTools">
           <select id="region" aria-label="사진 비교 위치">
             <option value="all">전체 보기</option>
@@ -199,7 +209,7 @@
           <code id="zoom">100%</code>
           <span></span>
           <i data-lucide="mouse"></i>
-          드래그 회전　·　우클릭 이동　·　휠 확대
+          <b class="hint">드래그 회전　·　우클릭 이동　·　휠 확대</b>
         </div>
       </article>
     </main>
@@ -277,7 +287,7 @@
         target="_blank"
         rel="noopener"
       >
-        Intel · BE211 M.2 1216 기판 12 × 16 mm ↗
+        Intel · BE211 M.2 1216 기판 16 × 12 mm ↗
       </a>
     </dialog>
     <dialog id="report" aria-labelledby="reportTitle">
@@ -433,7 +443,7 @@
         document.body.className = 'failed'
         document.getElementById('fallback').hidden = false
       }
-      import('./app.js?v=502e437268d9').catch(fallback)
+      import('./app.js?v=8886e7bf34a4').catch(fallback)
     </script>
   </body>
 </html>

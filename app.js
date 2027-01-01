@@ -75,7 +75,16 @@ function dismissSidebar() {
 }
 compact.onchange = () => setSidebar(compact.matches)
 
-controls.addEventListener('change', render)
+let navigating = false
+function syncHash(hash) {
+  if (navigating) return
+  const target = hash || location.pathname + location.search
+  if ((hash || '') !== location.hash) history.replaceState(null, '', target)
+}
+controls.addEventListener('change', () => {
+  compare?.draw()
+  render()
+})
 function size() {
   const w = stage.clientWidth,
     h = stage.clientHeight
@@ -128,6 +137,7 @@ function fit() {
   render()
 }
 function home() {
+  cam.up.set(0, 1, 0)
   orient(new T.Vector3(0.17, -0.56, 1))
   fit()
 }
@@ -222,6 +232,15 @@ for (let cat of [
     d.append(row)
     row.querySelector('.choose').onclick = () => {
       cancelAnimationFrame(anim)
+      if (kit >= 0 && kits[kit][5].includes(p.name)) {
+        const was = solo && solo !== p
+        if (was) solo = null
+        p.hidden = false
+        select(p)
+        if (was) spacing(+range.value / 100, true)
+        dismissSidebar()
+        return
+      }
       if (macro || kit >= 0 || compare.active()) reset(false)
       const was = solo && solo !== p
       if (was) solo = null
@@ -326,7 +345,10 @@ function restore() {
 }
 function photo(on) {
   article.classList.toggle('pic', on)
-  controls.enabled = !on
+  controls.enabled = true
+  controls.enableRotate = !on
+  controls.enableZoom = true
+  controls.enablePan = true
   for (const [id, active] of Object.entries({
     original: on,
     assembled: !on && !amount && !macro && kit < 0,
@@ -359,6 +381,7 @@ function animate(v) {
   dismissSidebar()
   cancelAnimationFrame(anim)
   restore()
+  syncHash(v ? '#exploded' : '')
   if (reduceMotion.matches || amount === v) {
     explode(v)
     return
@@ -389,6 +412,7 @@ function openPhoto(target = 'all') {
   photo(true)
   plane.visible = false
   compare.start(target)
+  syncHash(target === 'ssd' ? '#compare-ssd' : '#compare')
 }
 $('#audit').onclick = () => {
   $('#report').showModal()
@@ -421,11 +445,13 @@ function reset(clearSearch = true) {
   restore()
   explode(0)
 }
-$('#reset').onclick = () => reset()
+$('#reset').onclick = () => {
+  reset()
+  syncHash('')
+}
 $('#back').onclick = () => {
   cam.up.set(0, 1, 0)
   if (macro) {
-    cam.up.set(0, 1, 0)
     orient(new T.Vector3(0, 0, -1))
     return
   }
@@ -433,12 +459,12 @@ $('#back').onclick = () => {
   fit()
 }
 $('#fit').onclick = () => {
-  if (!compare.active()) fit()
+  if (compare.active()) compare.resetView()
+  else fit()
 }
 $('#topview').onclick = () => {
   cam.up.set(0, 1, 0)
   if (macro) {
-    cam.up.set(0, 1, 0)
     orient(new T.Vector3(0, 0, 1))
     return
   }
@@ -446,6 +472,7 @@ $('#topview').onclick = () => {
   fit()
 }
 $('#iso').onclick = () => {
+  cam.up.set(0, 1, 0)
   if (macro) {
     orient(new T.Vector3(0.75, -1, 1))
     return
@@ -549,7 +576,7 @@ const closeups = [
   ['USB-A', 82, 130, 11, [-1, -0.33, 0.175], 7.3],
   ['USB-C', 842, 117, 10, [1, -0.27, 0.21], 6.1],
   ['M.2', 639, 254, 9, [1, -0.34, 0.29], 10.4],
-  ['체결부', 621, 36, 9, [0.5, 1, 0.45], 14],
+  ['체결부', 621, 36, 7.5, [0.5, 1, 0.45], 14],
   ['CPU', 513, 123, 10, [0.28, -1, 0.51], 6.6],
   ['기판 전체', 466, 155, 5, [0.03, -0.42, 1], 1.03],
   ['SSD 2개', 615, 220, 9, [0.02, -0.39, 1], 1.8],
@@ -626,6 +653,7 @@ function inspect(n) {
   inspection.children[n].scrollIntoView({ block: 'nearest', inline: 'nearest' })
   tip.textContent = ''
   $('#zoom').title = registry + '개 소형 부품 후보'
+  syncHash(n === 8 ? '#ssd' : '#macro')
 }
 ;[...inspection.children].forEach((el, i) => (el.onclick = () => inspect(i)))
 $('#macro').onclick = () => {
@@ -739,6 +767,10 @@ stage.onpointercancel = () => {
   tip.textContent = ''
 }
 stage.onpointerup = (e) => {
+  if (compare.active()) {
+    down = null
+    return
+  }
   if (
     down &&
     down.pointerId === e.pointerId &&
@@ -766,7 +798,7 @@ stage.onpointerup = (e) => {
 let hover
 stage.onpointermove = (e) => {
   cancelAnimationFrame(hover)
-  if (e.buttons || isolated || e.pointerType !== 'mouse') return
+  if (compare.active() || e.buttons || isolated || e.pointerType !== 'mouse') return
   hover = requestAnimationFrame(() => {
     let p = pick(e)
     tip.textContent = (macro && lastItem ? lastItem.name + ' · ' + lastItem.number : p?.name) || ''
@@ -779,6 +811,7 @@ stage.onpointerleave = () => {
   tip.textContent = ''
 }
 stage.ondblclick = (e) => {
+  if (compare.active()) return
   let p = pick(e)
   if (kit < 0 && !macro && lastItem && lastItem.name === '십자 나사') {
     let part = lastItem
@@ -800,6 +833,15 @@ stage.ondblclick = (e) => {
 }
 window.onkeydown = (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]')) return
+  if (e.target === $('#query') && e.key === 'Escape') {
+    e.preventDefault()
+    if ($('#query').value) {
+      $('#query').value = ''
+      $('#query').oninput()
+    }
+    $('#query').blur()
+    return
+  }
   if (e.key === 'Escape') {
     if (compact.matches && !side.classList.contains('hide')) {
       dismissSidebar()
@@ -807,17 +849,38 @@ window.onkeydown = (e) => {
     }
     if (compare.active() || (macro && !chosen) || (kit >= 0 && !sel)) {
       reset()
+      syncHash('')
       return
     }
     if (macro) inspect(activeIndex)
     else clear()
+    return
   }
-  if (['INPUT', 'SELECT'].includes(e.target.tagName)) return
-  if (e.key.toLowerCase() === 'f') $('#fit').click()
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return
+  if (e.key.toLowerCase() === 'f') {
+    $('#fit').click()
+    return
+  }
   if (e.key === '/') {
     e.preventDefault()
     setSidebar(false)
     $('#query').focus()
+    return
+  }
+  const modes = ['#assembled', '#exploded', '#mechanical', '#macro', '#original']
+  if (['1', '2', '3', '4', '5'].includes(e.key)) {
+    $(modes[Number(e.key) - 1]).click()
+    return
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const dir = e.key === 'ArrowRight' ? 1 : -1
+    if (kit >= 0) {
+      e.preventDefault()
+      openKit((kit + dir + kits.length) % kits.length)
+    } else if (macro && !isolated) {
+      e.preventDefault()
+      inspect((activeIndex + dir + closeups.length) % closeups.length)
+    }
   }
 }
 const kits = [
@@ -926,8 +989,10 @@ function openKit(n) {
   plane.visible = false
   tip.textContent = ''
   spacing(n < 2 ? 0.84 : 0, true)
+  setAngleActive(2)
   showDepth(n)
   tray.children[n].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  syncHash('#parts')
 }
 ;[...tray.children].forEach((b, i) => (b.onclick = () => openKit(i)))
 $('#mechanical').onclick = () => (kit < 0 ? openKit(0) : $('#reset').click())
@@ -937,8 +1002,10 @@ compare = comparison({
   stage,
   points: data.points,
   cam,
+  controls,
   unit: parts[0].g.scale.x,
   cameraAt: (v, point, zoom) => cameraAt(v, new T.Vector3(...point), zoom),
+  onRegionChange: (r) => syncHash(r === 'ssd' ? '#compare-ssd' : '#compare'),
 })
 renderAudit(parts, data, openPhoto)
 for (const [fig, name] of [
@@ -1012,10 +1079,23 @@ for (let key of [
 ]) {
   $('#depths').innerHTML += '<tr><td>' + key + '</td><td>모델 ' + depth([key]) + ' mm</td></tr>'
 }
+function setAngleActive(active) {
+  document.querySelectorAll('#angles button').forEach((b, i) => {
+    const on = i === active
+    b.classList.toggle('on', on)
+    b.setAttribute('aria-pressed', String(on))
+  })
+}
 function profile(i) {
-  let n = kit
-  openKit(n)
-  if (i === 2) return
+  if (kit < 0) return
+  const n = kit
+  solo = null
+  select(null)
+  setAngleActive(i)
+  if (i === 2) {
+    spacing(n < 2 ? 0.84 : 0, true)
+    return
+  }
   spacing(0)
   let [x, y, v, z] = profiles[n]
   if (i === 1) {
@@ -1028,33 +1108,38 @@ function profile(i) {
 }
 document.querySelectorAll('#angles button').forEach((b, i) => (b.onclick = () => profile(i)))
 function navigate() {
-  reset()
-  switch (location.hash) {
-    case '#profile':
-      openKit(10)
-      profile(0)
-      break
-    case '#macro':
-      inspect(0)
-      break
-    case '#parts':
-      openKit(0)
-      break
-    case '#ssd':
-      inspect(8)
-      break
-    case '#compare':
-      openPhoto()
-      break
-    case '#compare-ssd':
-      openPhoto('ssd')
-      break
-    case '#audit':
-      $('#audit').click()
-      break
-    case '#exploded':
-      explode(1)
-      break
+  navigating = true
+  try {
+    reset()
+    switch (location.hash) {
+      case '#profile':
+        openKit(10)
+        profile(0)
+        break
+      case '#macro':
+        inspect(0)
+        break
+      case '#parts':
+        openKit(0)
+        break
+      case '#ssd':
+        inspect(8)
+        break
+      case '#compare':
+        openPhoto()
+        break
+      case '#compare-ssd':
+        openPhoto('ssd')
+        break
+      case '#audit':
+        $('#audit').click()
+        break
+      case '#exploded':
+        explode(1)
+        break
+    }
+  } finally {
+    navigating = false
   }
 }
 if (location.hash) navigate()
