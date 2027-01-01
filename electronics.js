@@ -6,6 +6,13 @@ export function mount(parts,mb,sub){
  const shapes=new Map(),batches=new Map(),materials=new Map()
  const tin=0xc1c6ca,brass=0xe4af54,caseBlack=0x131519,mask=0x292626,ceramic=0xb89a74,edge=0x555960,white=0xf2e9d6,dark=0x090b10
  let group,id,side=1,z=6.1
+ // Nominal package footprints, not dimensions inferred from the photograph.
+ function footprint(widthMM,heightMM){
+   const width=widthMM*812/357.7,height=heightMM*812/357.7
+   group.userData.plan=width
+   group.userData.planHeight=height
+   return [width,height]
+ }
  const target=name=>{group=parts.find(p=>p.name===name).g}
  function mark(name,x,y,span,label='사진 위치 기준 · 세부 형상 추정'){
    id={name,x,y,z,side,span,label,group,units:[],number:items.length+1}
@@ -35,7 +42,7 @@ export function mount(parts,mb,sub){
  function reserve(x,y,w,h){avoid.push([x,y,w/2,h/2])}
  function pad(x,y,w,h){cube(x,y,.064,w,h,.128,tin)}
  function packageIC(x,y,w,h,depth,n,code,style='qfn'){
-  mark(code,x,y,Math.max(w,h));reserve(x,y,w+1.9,h+1.9)
+  mark(code,x,y,Math.max(w,h));reserve(x,y,w+2.2,h+2.2)
   let lift=style==='bga'?.52:.3
   cube(x,y,lift+depth/2,w,h,depth,caseBlack,.055)
   cube(x,y,lift+.08,w*.988,h*.988,.2,0x414149)
@@ -54,7 +61,7 @@ export function mount(parts,mb,sub){
   }
  }
  function header(x,y,w,h,n,vertical=false){
-  mark('리본 커넥터',x,y,Math.max(w,h));reserve(x,y,w,h)
+  mark('리본 커넥터',x,y,Math.max(w,h));reserve(x,y-h*.105,w*1.02,h*1.22)
   cube(x,y,.53,w,h,1.06,white,.05)
   for(let s of [-1,1]){
    cube(x+s*w*.46,y,1.64,w*.08,h,1.8,tin,.06)
@@ -76,7 +83,7 @@ export function mount(parts,mb,sub){
   cyl(x,y,.55,r*.78,.92,edge);cyl(x,y,1.04,r*.43,.1,dark)
  }
  function socket(x,y){
-  mark('M.2 소켓',x,y,51);reserve(x,y,15,52)
+  mark('M.2 소켓',x,y,51);reserve(x-1,y,16,52)
   cube(x,y,1.3,13,50,2.6,caseBlack,.055)
   cube(x-4.7,y,3.25,4,50,4.6,0x34353a,.05)
   cube(x,y,5,12.3,49,1.35,0x36383b,.04)
@@ -117,16 +124,19 @@ export function mount(parts,mb,sub){
   }
   for(let [i,j,k,dir,c] of candidates[fig]){
    let [x,y]=coord(i,j),a=k*scale*1.14,b=k*scale*.455,hor=!!dir!==flip,w=hor?a:b,h=hor?b:a
-   if(avoid.some(([u,v,dx,dy])=>Math.abs(u-x)<dx+w*.53&&Math.abs(v-y)<dy+h*.53))continue
-   if(!inBoard(x-w*.6,y-h*.6)||!inBoard(x+w*.6,y+h*.6))continue
-   reserve(x,y,w,h);passive(x,y,w,h,c>82?ceramic:c>63?0x6d6151:0x2e2e30)
+   // Each contact extends beyond the package. Include its solder fillet
+   // and check all four corners against the non-convex board outline.
+   const rx=w*(hor ? .605 : .52),ry=h*(hor ? .52 : .605)
+   if(avoid.some(([u,v,dx,dy])=>Math.abs(u-x)<dx+rx&&Math.abs(v-y)<dy+ry))continue
+   if(!inBoard(x-rx,y-ry)||!inBoard(x+rx,y+ry)||!inBoard(x-rx,y+ry)||!inBoard(x+rx,y-ry))continue
+   reserve(x,y,rx*2,ry*2);passive(x,y,w,h,c>82?ceramic:c>63?0x6d6151:0x2e2e30)
   }
  }
  function face(s){side=s;z=s>0?6.07:3.92;avoid=[];for(let [x,y,r] of holes)reserve(x,y,r*3.5,r*3.5)}
  target('메인보드')
  holes=group.userData.drills;face(1)
- for(let [x,y,r] of holes)if(x!==769)stand(x,y,r*1.45)
- for(let [x,y,w,h] of [[511,123,119,62],[352,249,41,34],[511,192,195,53],[694,255,190,55],[814,66,40,36],[826,125,34,31],[825,171,33,29],[421,260,45,38]])reserve(x,y,w,h)
+ for(let [x,y,r] of holes)if(x!==823)stand(x,y,r*1.45)
+ for(let [x,y,w,h] of [[511,123,119,62],[352,249,41,34],[511,192,195,53],[731,255,208,55],[814,66,40,36],[826,125,34,31],[825,171,33,29],[421,260,45,38]])reserve(x,y,w,h)
  for(let i=0;i<8;i++){
   let x=389+i*26,y=67
   mark('전원부 인덕터',x,y,18);reserve(x,y,20,21)
@@ -135,38 +145,48 @@ export function mount(parts,mb,sub){
   cube(x,y,5.48,13.9,14.5,.57,0x373942,.05)
   packageIC(x,45,11,12,1.9,5,'전원부 IC')
  }
- for(let [x,y,w,h,p] of [[360,142,16,16,6],[374,196,13,15,5],[354,179,12,12,4],[453,245,21,21,7],[541,235,16,13,6],[605,126,11,12,4],[798,130,14,15,5],[796,181,11,13,4],[570,235,11,17,5],[482,234,9,9,3],[587,259,14,14,5]])packageIC(x,y,w,h,2.3,p,'메인보드 IC')
+ for(let [x,y,w,h,p] of [[360,142,16,16,6],[374,196,13,15,5],[354,179,12,12,4],[453,245,21,21,7],[541,235,16,13,6],[605,126,11,12,4],[798,130,14,15,5],[799,181,11,13,4],[576,235,11,17,5],[482,234,9,9,3],[587,259,14,14,5]])packageIC(x,y,w,h,2.3,p,'메인보드 IC')
  header(531,269,43,11,32);header(782,188,19,9,12,true);header(393,266,16,8,10);header(805,104,37,8,26,true)
  socket(419,192)
  scatter(38,mb,(u,v)=>[330+(u-78)*.497,36+(v-300)*.502],.497,false)
  face(-1)
  for(let x of [452,492,532,571])reserve(x,191,37,46)
- for(let [x,y,w,h,p] of [[562,127,20,20,7],[817,180,12,14,5],[770,250,12,12,4],[582,247,13,15,5],[482,133,10,9,4],[483,222,12,10,4],[437,168,12,9,4],[546,154,13,13,5],[513,99,11,13,4]])packageIC(x,y,w,h,1.65,p,'후면 IC')
+ for(let [x,y,w,h,p] of [[562,127,20,20,7],[817,180,12,14,5],[770,250,12,12,4],[582,247,13,15,5],[482,133,10,9,4],[483,222,12,10,4],[440,165,12,9,4],[546,154,13,13,5],[513,99,11,13,4]])packageIC(x,y,w,h,1.65,p,'후면 IC')
  scatter(39,mb,(u,v)=>[320+(u-38)/2.124,30+(780-v)/2.06],.47,false)
  target('온보드 메모리')
  for(let [x,y] of [[452,190],[492,194],[532,192],[571,187]])packageIC(x,y,31,36,1.68,0,'메모리 패키지','bga')
  target('I/O 보드');holes=group.userData.drills;face(1)
  for(let [x,y,r] of holes)stand(x,y,r*1.4)
  reserve(91,113,47,135);reserve(99,216,20,25)
- header(128,266,29,8,18,true)
+ // The I/O ribbon enters a long connector parallel to the edge.
+ mark('리본 커넥터',136,255,54,'Fig. 36 · 접점 수와 잠금부는 예시')
+ reserve(136,255,14,56)
+ cube(136,255,1.32,11,53,2.64,caseBlack,.06)
+ cube(133,255,3.7,3.6,52,2.15,white,.06)
+ cube(139,255,3.7,2.1,52,2.1,edge,.06)
+ for(let i=0;i<32;i++)cube(136,231.75+1.5*i,3.2,6,.69,.74,brass)
+
  scatter(36,sub,(u,v)=>[66+(v-354)/4.22,281-(u-32)/4.2],.238,true)
- face(-1);reserve(102,214,21,28)
+ face(-1);reserve(102,216,21,32)
  packageIC(123,110,13.2,13.5,2.2,8,'I/O 컨트롤러')
- for(let [x,y] of [[141,242],[113,225],[114,174],[134,124],[104,137]])packageIC(x,y,5.8,7.3,1.2,3,'보조 기판 IC','sop')
- mark('택트 스위치',117,85,13)
+ for(let [x,y] of [[141,242],[118,224],[114,174],[134,124],[104,137]])packageIC(x,y,5.8,7.3,1.2,3,'보조 기판 IC','sop')
+ mark('택트 스위치',117,85,13);reserve(117,85,13,13)
  cube(117,85,1.24,11,10,2.4,tin,.1);cyl(117,85,3.3,3.9,2.1,white)
  scatter(37,sub,(u,v)=>[80+(644-v)/4.15,281-(u-48)/4.09],.24,true)
- target('M.2 확장 슬롯');face(1);socket(639,255);stand(769,256)
+ target('M.2 확장 슬롯');face(1);socket(639,255);stand(823,257)
  target('프로세서')
- mark('프로세서 패키지',512,124,115)
- cube(512,124,1.94,115,58,2.45,0x15534a,.035)
+ const [cpuW,cpuH]=footprint(50,25)
+ mark('프로세서 패키지',512,124,cpuW,'외곽 50 × 25 mm 기준 · 내부 적층과 접합부는 예시')
+ cube(512,124,1.94,cpuW,cpuH,2.45,0x15534a,.035)
  cube(512,124,3.34,110,53,.55,0x9f9b83,.045)
- cube(510,123,4.12,75,41,1.24,0x113330,.04)
- cube(510,123,5,52,31,.97,0x101626,.025)
+ cube(510,123,4.12,99,43,1.24,0x113330,.04)
+ cube(510,123,5,49,28,.97,0x101626,.025)
  for(let i=0;i<36;i++)for(let j=0;j<18;j++)ball(459+i*3,98+j*3,.43,.56,tin)
  for(let s of [-1,1])for(let i=0;i<23;i++)cube(467+i*4,124+s*25,3.66,1.75,.7,.31,brass)
- target('무선 모듈');mark('WLAN 실드',352,249,38)
- cube(352,249,1.1,36,28,2.1,0x253937,.04);cube(354,249,3.3,30,26,2.8,tin,.075)
+ target('무선 모듈')
+ const [wlanW,wlanH]=footprint(16,12)
+ mark('WLAN 모듈',352,249,wlanW,'기판 16 × 12 mm 기준 · 실드와 동축 단자는 예시')
+ cube(352,249,1.1,wlanW,wlanH,2.1,0x253937,.04);cube(354,249,3.3,30,26,2.8,tin,.075)
  for(let y of [239,259]){loop(336,y,3,2,.55,brass);cyl(336,y,1.7,2.45,2.6,edge);cyl(336,y,3.12,.7,.59,brass)}
 
  target('입출력 포트')
@@ -208,9 +228,20 @@ export function mount(parts,mb,sub){
  unit('jack',()=>new T.TorusGeometry(5,1.6,12,48),brass,67,64,6.5,1,1,1,0,0,Math.PI/2)
  unit('bore',()=>new T.CylinderGeometry(4.1,4.1,1,36).rotateZ(Math.PI/2),dark,67.9,64,6.5,1,1,1)
  for(let i=0;i<4;i++)for(let s of [-1,1])cube(75+6*i,64+s*9,.76,3,3,1.45,tin)
- target('M.2 SSD');z=8.95
- for(let i=0;i<4;i++)packageIC(449+39*i,192,33,40,2.15,0,'SSD 패키지','bga')
- for(let i=0;i<37;i++)if(i!==31&&i!==32)cube(428,170+i*1.2,.1,9,.64,.23,brass)
+ // Keep each card's edge fingers selectable independently of the final
+ // package in the batch. Neither the chip layout nor capacity is measured.
+ function drive(name,padX,y,packages){
+   target(name)
+   z=8.95
+   for(const [x,w,h] of packages){
+     packageIC(x,y,w,h,2.15,0,'SSD 패키지','bga')
+     id.label='패키지 배치와 접합부는 예시 · 슬롯별 용량 미확인'
+   }
+   mark('SSD 에지 접점',padX,y,44,'핀 수와 배열은 예시')
+   for(let i=0;i<37;i++)if(i!==31&&i!==32)cube(padX,y+(i-18)*1.2,.1,9,.64,.23,brass)
+ }
+ drive('M.2 SSD',428,192,[[449,33,40],[488,33,40],[527,33,40],[566,33,40]])
+ drive('보조 M.2 SSD',650,255,[[668,23,23],[710,31,32],[743,31,32],[789,44,40]])
  // Efficient rendering while keeping the individual assembly index for picking.
  for(let {group,key,c,list} of batches.values()){
   let o=new T.InstancedMesh(shapes.get(key),material(c).clone(),list.length)

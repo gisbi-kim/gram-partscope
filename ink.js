@@ -31,16 +31,17 @@ export function ink(group,outline,items,sign,level){
   if(name.includes('스탠드')){ctx.beginPath();ctx.arc(x,y,span*.65,0,Math.PI*2);ctx.stroke();continue}
   let w=span+1.8,h=w
   if(name.includes('M.2'))w=15
-  if(name.includes('리본'))h=11
+  if(name.includes('리본')){if(main)h=11;else w=11}
   if(name.includes('프로세서'))h=62
   ctx.strokeRect(x-w/2,y-h/2,w,h)
   text((name.includes('인덕터')?'PL':name.includes('커넥터')?'J':'U')+number,x-w/2,y-h/2-.7,1.86)
  }
  if(main&&sign===1){
-   for(let [x,y,w] of [[428,167,174],[647,231,128]]){
-    ctx.strokeRect(x,y,w,49);text('NVMe  ONLY',x+6,y+21,3.5);text('PCIe   ×4',x+6,y+26,3)
+   // Fig. 38 labels the two sockets. This does not identify the drives.
+   for(let [x,y,w,gen] of [[428,167,172,5],[647,231,176,4]]){
+    ctx.strokeRect(x,y,w,49);text('NVMe  ONLY',x+6,y+21,3.5);text('PCIe'+gen+'  x4',x+6,y+26,3)
    }
-   text('16Z90U  MAIN',324,274,3.2);text('REV. 01',324,278,2.7)
+   text('16Z90U  MAIN',324,274,3.2)
    text('WLAN',343,231,2.8);text('CPU',500,89,3.4)
    ctx.strokeRect(586,37,29,23);text('PCB',594,44,3);text('Product',589,50,3);text('Label',591,55,3)
  }
@@ -54,6 +55,9 @@ export function ink(group,outline,items,sign,level){
  }
  const path=new T.Shape(outline.map(([x,y])=>new T.Vector2(x-462,289-y)))
  for(let [x,y,r] of group.userData.drills){let hole=new T.Path();hole.absarc(x-462,289-y,r+.22,0,2*Math.PI);path.holes.push(hole)}
+ for(const points of group.userData.windows){
+   path.holes.push(new T.Path(points.map(([x,y])=>new T.Vector2(x-462,289-y))))
+ }
  const geo=new T.ShapeGeometry(path),uv=geo.attributes.uv,pos=geo.attributes.position
  for(let i=0;i<pos.count;i++)uv.setXY(i,(pos.getX(i)+462-minX)/width,1-(289-pos.getY(i)-minY)/height)
  let map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
@@ -66,7 +70,7 @@ export function markings(items){
   let {x,y,side,group,name,span,z}=item
   if(!['전원부 인덕터','메모리 패키지','SSD 패키지','전원부 IC','메인보드 IC','후면 IC','I/O 컨트롤러'].includes(name))continue
   let ind=name.includes('인덕터'),bga=name.includes('패키지')
-  let lines=ind?['R15','3253']:bga?name.includes('메모리')?['SEC   513','K3KL9L90DM','MGCU']:['NAND','FLASH']:['•  IC',String(item.number).padStart(4,'0')]
+  let lines=ind?['L',String(item.number)]:bga?name.includes('메모리')?['SEC   513','K3KL9L90DM','MGCU']:['SSD','IC']:['•  IC',String(item.number).padStart(4,'0')]
   let key=lines.join('/')
   if(!art.has(key)){
    let a=document.createElement('canvas');a.width=384;a.height=248;let c=a.getContext('2d')
@@ -75,10 +79,13 @@ export function markings(items){
    let map=new T.CanvasTexture(a);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
    art.set(key,new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,side:T.DoubleSide}))
   }
-  let size=span*(bga?.69:ind?.7:.52),mesh=new T.Mesh(new T.PlaneGeometry(size,size*.65),art.get(key))
+  // Textures can be shared across drives, but selection changes emissive per group.
+  let size=span*(bga?.69:ind?.7:.52),mesh=new T.Mesh(new T.PlaneGeometry(size,size*.65),art.get(key).clone())
   let high=ind?5.8:bga?name.includes('메모리')?2.23:2.705:name==='전원부 IC'?2.24:name==='후면 IC'?1.99:name==='I/O 컨트롤러'?2.54:2.64
   mesh.position.set(x-462,289-y,z+side*high)
   if(side<0)mesh.rotation.y=Math.PI
-  mesh.userData.fastener=item;mesh.updateMatrix();group.add(mesh);item.units.push({o:mesh,matrix:mesh.matrix.clone()})
+  // Pick the package underneath, never the transparent label plane.
+  mesh.raycast=()=>{}
+  mesh.updateMatrix();group.add(mesh);item.units.push({o:mesh,matrix:mesh.matrix.clone()})
  }
 }
